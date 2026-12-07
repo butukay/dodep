@@ -1,0 +1,12 @@
+build/
+.gradle/
+run/
+server/
+server-26.3-backup/
+logs/
+mods/
+tools/
+.idea/
+*.iml
+.vscode/
+.DS_Store

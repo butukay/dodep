@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Build and test
+        run: ./gradlew build --no-daemon
+
+      - name: Prepare release assets
+        run: |
+          JAR=$(ls build/libs/dodep-*.jar | head -n 1)
+          cp "$JAR" build/libs/dodep.jar
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/libs/dodep.jar
+            build/libs/dodep-*.jar

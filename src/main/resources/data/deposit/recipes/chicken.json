@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " I ",
+    "FEF",
+    " I "
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "F": { "item": "minecraft:feather" },
+    "E": { "item": "minecraft:egg" }
+  },
+  "result": {
+    "item": "deposit:chicken"
+  }
+}

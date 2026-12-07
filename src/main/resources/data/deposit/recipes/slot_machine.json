@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "GLG",
+    "IDI"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "L": { "item": "minecraft:lever" },
+    "D": { "item": "minecraft:diamond" }
+  },
+  "result": {
+    "item": "deposit:slot_machine"
+  }
+}

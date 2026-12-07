@@ -1,0 +1,6 @@
+{
+  "parent": "deposit:block/incubating_egg_base",
+  "textures": {
+    "shell": "deposit:block/egg_shell_mythic"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "textures": {
+    "nest": "deposit:block/egg_nest",
+    "particle": "#shell"
+  },
+  "elements": [
+    {
+      "name": "nest_base",
+      "from": [3, 0, 3],
+      "to": [13, 1.5, 13],
+      "faces": {
+        "north": { "uv": [0, 12, 16, 16], "texture": "#nest" },
+        "south": { "uv": [0, 12, 16, 16], "texture": "#nest" },
+        "east":  { "uv": [0, 12, 16, 16], "texture": "#nest" },
+        "west":  { "uv": [0, 12, 16, 16], "texture": "#nest" },
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#nest" },
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#nest" }
+      }
+    },
+    {
+      "name": "egg_bottom",
+      "from": [5, 1, 5],
+      "to": [11, 2.5, 11],
+      "faces": {
+        "north": { "uv": [2, 12, 14, 16], "texture": "#shell" },
+        "south": { "uv": [2, 12, 14, 16], "texture": "#shell" },
+        "east":  { "uv": [2, 12, 14, 16], "texture": "#shell" },
+        "west":  { "uv": [2, 12, 14, 16], "texture": "#shell" },
+        "up":    { "uv": [2, 2, 14, 14], "texture": "#shell" },
+        "down":  { "uv": [2, 2, 14, 14], "texture": "#shell" }
+      }
+    },
+    {
+      "name": "egg_body",
+      "from": [4.5, 2.5, 4.5],
+      "to": [11.5, 6.5, 11.5],
+      "faces": {
+        "north": { "uv": [0, 5, 16, 12], "texture": "#shell" },
+        "south": { "uv": [0, 5, 16, 12], "texture": "#shell" },
+        "east":  { "uv": [0, 5, 16, 12], "texture": "#shell" },
+        "west":  { "uv": [0, 5, 16, 12], "texture": "#shell" },
+        "up":    { "uv": [1, 1, 15, 15], "texture": "#shell" },
+        "down":  { "uv": [1, 1, 15, 15], "texture": "#shell" }
+      }
+    },
+    {
+      "name": "egg_crown",
+      "from": [5.5, 6.5, 5.5],
+      "to": [10.5, 8.5, 10.5],
+      "faces": {
+        "north": { "uv": [2, 1, 14, 5], "texture": "#shell" },
+        "south": { "uv": [2, 1, 14, 5], "texture": "#shell" },
+        "east":  { "uv": [2, 1, 14, 5], "texture": "#shell" },
+        "west":  { "uv": [2, 1, 14, 5], "texture": "#shell" },
+        "up":    { "uv": [3, 3, 13, 13], "texture": "#shell" },
+        "down":  { "uv": [3, 3, 13, 13], "texture": "#shell" }
+      }
+    },
+    {
+      "name": "egg_tip",
+      "from": [6.5, 8.5, 6.5],
+      "to": [9.5, 9.5, 9.5],
+      "faces": {
+        "north": { "uv": [4, 0, 12, 2], "texture": "#shell" },
+        "south": { "uv": [4, 0, 12, 2], "texture": "#shell" },
+        "east":  { "uv": [4, 0, 12, 2], "texture": "#shell" },
+        "west":  { "uv": [4, 0, 12, 2], "texture": "#shell" },
+        "up":    { "uv": [5, 0, 11, 6], "texture": "#shell" },
+        "down":  { "uv": [5, 0, 11, 6], "texture": "#shell" }
+      }
+    }
+  ]
+}

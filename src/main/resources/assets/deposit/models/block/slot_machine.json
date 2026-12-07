@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "deposit:block/slot_machine_front_empty",
+    "side": "deposit:block/slot_machine_side",
+    "top": "deposit:block/slot_machine_top",
+    "back": "deposit:block/slot_machine_back",
+    "lever": "deposit:block/slot_machine_lever",
+    "particle": "deposit:block/slot_machine_front"
+  },
+  "elements": [
+    {
+      "name": "cabinet",
+      "from": [1, 0, 2],
+      "to": [15, 16, 15],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#front" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#back" },
+        "east":  { "uv": [0, 0, 16, 16], "texture": "#side" },
+        "west":  { "uv": [0, 0, 16, 16], "texture": "#side" },
+        "up":    { "uv": [0, 0, 16, 16], "texture": "#top" },
+        "down":  { "uv": [0, 0, 16, 16], "texture": "#back" }
+      }
+    },
+    {
+      "name": "console_lip",
+      "from": [1, 0, 1],
+      "to": [15, 5, 2],
+      "faces": {
+        "north": { "uv": [0, 11, 16, 16], "texture": "#front" },
+        "east":  { "uv": [14, 11, 16, 16], "texture": "#side" },
+        "west":  { "uv": [0, 11, 2, 16], "texture": "#side" },
+        "up":    { "uv": [0, 11, 16, 12], "texture": "#front" },
+        "down":  { "uv": [0, 14, 16, 16], "texture": "#back" }
+      }
+    },
+    {
+      "name": "marquee_cap",
+      "from": [1, 14, 1],
+      "to": [15, 16, 2],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 2], "texture": "#front" },
+        "east":  { "uv": [14, 0, 16, 2], "texture": "#side" },
+        "west":  { "uv": [0, 0, 2, 2], "texture": "#side" },
+        "up":    { "uv": [0, 0, 16, 2], "texture": "#top" },
+        "down":  { "uv": [0, 2, 16, 3], "texture": "#front" }
+      }
+    },
+    {
+      "name": "lever_hub",
+      "from": [0, 6, 7],
+      "to": [1, 9, 10],
+      "faces": {
+        "north": { "uv": [0, 8, 4, 16], "texture": "#lever" },
+        "south": { "uv": [0, 8, 4, 16], "texture": "#lever" },
+        "west":  { "uv": [4, 8, 12, 16], "texture": "#lever" },
+        "up":    { "uv": [0, 8, 4, 16], "texture": "#lever" },
+        "down":  { "uv": [0, 8, 4, 16], "texture": "#lever" }
+      }
+    }
+  ]
+}

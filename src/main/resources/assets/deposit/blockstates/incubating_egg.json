@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "rarity=rare": { "model": "deposit:block/incubating_egg_rare" },
+    "rarity=epic": { "model": "deposit:block/incubating_egg_epic" },
+    "rarity=legendary": { "model": "deposit:block/incubating_egg_legendary" },
+    "rarity=mythic": { "model": "deposit:block/incubating_egg_mythic" }
+  }
+}
