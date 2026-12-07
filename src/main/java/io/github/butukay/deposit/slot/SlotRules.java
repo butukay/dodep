@@ -1,5 +1,6 @@
 package io.github.butukay.deposit.slot;
 
+import io.github.butukay.deposit.breed.LootEggItem;
 import java.util.function.IntUnaryOperator;
 import net.minecraft.world.item.ItemStack;
 
@@ -21,7 +22,7 @@ public final class SlotRules {
     private SlotRules() {}
 
     public static boolean validStake(ItemStack stack) {
-        return stack.getMaxStackSize() > 1 && !stack.hasTag();
+        return stack.getMaxStackSize() > 1 && !stack.hasTag() && !(stack.getItem() instanceof LootEggItem);
     }
 
     public static int pack(int r0, int r1, int r2) {

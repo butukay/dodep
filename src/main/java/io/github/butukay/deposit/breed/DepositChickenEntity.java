@@ -67,8 +67,8 @@ public final class DepositChickenEntity extends Chicken {
 
     @Override
     public @Nullable Chicken getBreedOffspring(ServerLevel level, AgeableMob partner) {
-        // Breeding produces a regular Laying Chicken; Mythic Chickens are obtained via egg incubation on Hay Bales
-        return DepositEntities.LAYING_CHICKEN.get().create(level);
+        // Breeding produces a regular vanilla Chicken; Laying/Mythic Chickens require Golden Seeds or Hay Bale incubation
+        return EntityType.CHICKEN.create(level);
     }
 
     @Override

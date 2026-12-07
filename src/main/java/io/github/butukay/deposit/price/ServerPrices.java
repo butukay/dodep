@@ -40,6 +40,12 @@ public final class ServerPrices {
         });
     }
 
+    public static void reloadAll() {
+        for (MinecraftServer server : List.copyOf(SNAPSHOTS.keySet())) {
+            server.execute(() -> publish(server));
+        }
+    }
+
     public static PriceTable current(MinecraftServer server) {
         Snapshot snap = SNAPSHOTS.get(server);
         if (snap == null) {

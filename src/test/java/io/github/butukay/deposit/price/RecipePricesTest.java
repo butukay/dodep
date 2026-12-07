@@ -1,6 +1,8 @@
 package io.github.butukay.deposit.price;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -9,6 +11,19 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class RecipePricesTest {
+    @Test
+    void anchorsBoostSkyblockBasicsAndRestoreEndgameRarities() {
+        assertEquals(2, RecipePrices.vanillaAnchorDollars("cobblestone"));
+        assertEquals(6, RecipePrices.vanillaAnchorDollars("dirt"));
+        assertEquals(40, RecipePrices.vanillaAnchorDollars("iron_ingot"));
+        assertEquals(400, RecipePrices.vanillaAnchorDollars("diamond"));
+        assertEquals(800, RecipePrices.vanillaAnchorDollars("totem_of_undying"));
+        assertEquals(1200, RecipePrices.vanillaAnchorDollars("trident"));
+        assertEquals(4000, RecipePrices.vanillaAnchorDollars("elytra"));
+        assertEquals(4000, RecipePrices.vanillaAnchorDollars("nether_star"));
+        assertTrue(RecipePrices.vanillaAnchorDollars("elytra") > RecipePrices.vanillaAnchorDollars("diamond"));
+    }
+
     @Test
     void picksCheapestTagAndRecipeAndDoesNotUndercutFixedIngredients() {
         List<RecipePrices.Cost> recipes = new ArrayList<>(List.of(

@@ -72,6 +72,10 @@ public abstract class CasinoScreen<M extends CasinoMenu> extends AbstractContain
         return false;
     }
 
+    public boolean isPickerVisible() {
+        return hideContainerSlots();
+    }
+
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
         if (hideContainerSlots()) {

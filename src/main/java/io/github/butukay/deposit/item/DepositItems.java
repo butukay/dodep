@@ -2,6 +2,7 @@ package io.github.butukay.deposit.item;
 
 import io.github.butukay.deposit.DepositMod;
 import io.github.butukay.deposit.block.DepositBlocks;
+import io.github.butukay.deposit.breed.DepositEntities;
 import io.github.butukay.deposit.breed.EggRarity;
 import io.github.butukay.deposit.breed.GoldenSeedsItem;
 import io.github.butukay.deposit.breed.LootEggItem;
@@ -16,6 +17,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -47,6 +49,12 @@ public final class DepositItems {
 
     public static final RegistryObject<Item> MYTHIC_EGG = ITEMS.register("mythic_egg",
             () -> new LootEggItem(EggRarity.MYTHIC, new Item.Properties().stacksTo(16)));
+
+    public static final RegistryObject<Item> LAYING_CHICKEN_SPAWN_EGG = ITEMS.register("laying_chicken_spawn_egg",
+            () -> new ForgeSpawnEggItem(DepositEntities.LAYING_CHICKEN, 0xF5C542, 0xD46A1A, new Item.Properties()));
+
+    public static final RegistryObject<Item> MYTHIC_CHICKEN_SPAWN_EGG = ITEMS.register("mythic_chicken_spawn_egg",
+            () -> new ForgeSpawnEggItem(DepositEntities.MYTHIC_CHICKEN, 0x7A2BE2, 0xFFD93B, new Item.Properties()));
 
     private DepositItems() {}
 
