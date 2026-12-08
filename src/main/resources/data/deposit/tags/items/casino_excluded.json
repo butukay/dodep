@@ -6,6 +6,6 @@
     "minecraft:debug_stick", "minecraft:knowledge_book", "minecraft:spawner",
     "minecraft:end_portal_frame", "minecraft:budding_amethyst", "minecraft:reinforced_deepslate",
     "minecraft:tipped_arrow", "minecraft:filled_map", "minecraft:suspicious_stew", "minecraft:written_book",
-    "deposit:rare_egg", "deposit:epic_egg", "deposit:legendary_egg", "deposit:mythic_egg"
+    "deposit:rare_egg", "deposit:epic_egg", "deposit:legendary_egg", "deposit:mythic_egg", "deposit:classified_egg"
   ]
 }

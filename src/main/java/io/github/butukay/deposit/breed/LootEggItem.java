@@ -41,7 +41,7 @@ public final class LootEggItem extends Item {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return rarity == EggRarity.MYTHIC;
+        return rarity == EggRarity.MYTHIC || rarity == EggRarity.CLASSIFIED;
     }
 
     @Override
@@ -65,8 +65,7 @@ public final class LootEggItem extends Item {
                         stack.shrink(1);
                     }
                     if (player instanceof ServerPlayer sp) {
-                        sp.displayClientMessage(Component.translatable("deposit.breed.incubating_started",
-                                rarity.hatchPercentText()).withStyle(rarity.color()), true);
+                        sp.displayClientMessage(IncubatingEggBlock.hatchOddsLine(rarity, "deposit.breed.incubating_started"), true);
                     }
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide());
@@ -104,7 +103,6 @@ public final class LootEggItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("deposit.breed.egg_open_hint").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("deposit.breed.egg_hatch_hint", rarity.hatchPercentText())
-                .withStyle(rarity.color()));
+        tooltip.add(IncubatingEggBlock.hatchOddsLine(rarity, "deposit.breed.egg_hatch_hint"));
     }
 }

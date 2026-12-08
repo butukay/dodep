@@ -1,7 +1,6 @@
 package io.github.butukay.deposit.breed;
 
 import io.github.butukay.deposit.block.DepositBlocks;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -33,12 +32,16 @@ public final class IncubatingEggBlockEntity extends BlockEntity {
                 ? state.getValue(IncubatingEggBlock.RARITY) : EggRarity.RARE;
 
         if (be.progress % 20 == 0) {
-            var particle = rarity == EggRarity.MYTHIC ? ParticleTypes.END_ROD
-                    : rarity == EggRarity.LEGENDARY ? ParticleTypes.WAX_ON
-                    : rarity == EggRarity.EPIC ? ParticleTypes.ENCHANT
-                    : ParticleTypes.HAPPY_VILLAGER;
+            var particle = switch (rarity) {
+                case CLASSIFIED -> ParticleTypes.DRAGON_BREATH;
+                case MYTHIC -> ParticleTypes.END_ROD;
+                case LEGENDARY -> ParticleTypes.WAX_ON;
+                case EPIC -> ParticleTypes.ENCHANT;
+                case RARE -> ParticleTypes.HAPPY_VILLAGER;
+            };
+            int count = rarity == EggRarity.CLASSIFIED ? 6 : rarity == EggRarity.MYTHIC ? 4 : 2;
             level.sendParticles(particle, pos.getX() + 0.5, pos.getY() + 0.45, pos.getZ() + 0.5,
-                    rarity == EggRarity.MYTHIC ? 4 : 2, 0.2, 0.15, 0.2, 0.02);
+                    count, 0.2, 0.15, 0.2, 0.02);
             be.setChanged();
         }
 
@@ -55,9 +58,9 @@ public final class IncubatingEggBlockEntity extends BlockEntity {
 
     private static void hatch(ServerLevel level, BlockPos pos, EggRarity rarity) {
         level.removeBlock(pos, false);
-        boolean mythic = rarity.rollsMythicHatch(level.getRandom()::nextInt);
-        DepositChickenEntity chick = (mythic ? DepositEntities.MYTHIC_CHICKEN : DepositEntities.LAYING_CHICKEN)
-                .get().create(level);
+        ChickenTier hatched = rarity.rollHatchedTier(level.getRandom()::nextInt);
+        boolean upgraded = hatched == rarity.upgradeTier();
+        DepositChickenEntity chick = hatched.entityType().create(level);
         if (chick != null) {
             chick.moveTo(pos.getX() + 0.5, pos.getY() + 0.05, pos.getZ() + 0.5,
                     level.getRandom().nextFloat() * 360f, 0f);
@@ -66,8 +69,15 @@ public final class IncubatingEggBlockEntity extends BlockEntity {
             level.addFreshEntity(chick);
         }
 
-        level.playSound(null, pos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 0.9f, mythic ? 1.3f : 1.05f);
-        if (mythic) {
+        level.playSound(null, pos, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 0.9f, upgraded ? 1.35f : 1.05f);
+        if (hatched == ChickenTier.CLASSIFIED) {
+            level.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 0.95f, 1.0f);
+            level.playSound(null, pos, SoundEvents.TOTEM_USE, SoundSource.BLOCKS, 0.6f, 1.25f);
+            level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
+                    pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 48, 0.5, 0.5, 0.5, 0.2);
+            level.sendParticles(ParticleTypes.DRAGON_BREATH,
+                    pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 28, 0.45, 0.45, 0.45, 0.12);
+        } else if (upgraded || hatched == ChickenTier.MYTHIC) {
             level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.85f, 1.35f);
             level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
                     pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 32, 0.4, 0.4, 0.4, 0.15);
@@ -77,8 +87,10 @@ public final class IncubatingEggBlockEntity extends BlockEntity {
                     pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, 14, 0.3, 0.25, 0.3, 0.05);
         }
 
-        Component msg = Component.translatable(mythic ? "deposit.breed.hatched_mythic" : "deposit.breed.hatched_laying")
-                .withStyle(mythic ? ChatFormatting.RED : ChatFormatting.GOLD);
+        Component chickName = Component.translatable(hatched.entityTranslationKey()).withStyle(hatched.color());
+        Component msg = Component.translatable(
+                upgraded ? "deposit.breed.hatched_upgraded" : "deposit.breed.hatched_tier",
+                chickName).withStyle(hatched.color());
         for (ServerPlayer player : level.players()) {
             if (player.blockPosition().closerThan(pos, 16)) {
                 player.displayClientMessage(msg, true);

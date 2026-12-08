@@ -43,7 +43,11 @@ public final class DepositClient {
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(DepositBlocks.SLOT_MACHINE_BE.get(), SlotMachineRenderer::new);
         event.registerEntityRenderer(DepositEntities.LAYING_CHICKEN.get(), DepositChickenRenderer::new);
+        event.registerEntityRenderer(DepositEntities.RARE_CHICKEN.get(), DepositChickenRenderer::new);
+        event.registerEntityRenderer(DepositEntities.EPIC_CHICKEN.get(), DepositChickenRenderer::new);
+        event.registerEntityRenderer(DepositEntities.LEGENDARY_CHICKEN.get(), DepositChickenRenderer::new);
         event.registerEntityRenderer(DepositEntities.MYTHIC_CHICKEN.get(), DepositChickenRenderer::new);
+        event.registerEntityRenderer(DepositEntities.CLASSIFIED_CHICKEN.get(), DepositChickenRenderer::new);
     }
 
     public static void onPriceChunk(PriceChunk chunk) {

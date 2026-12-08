@@ -46,8 +46,13 @@ public final class DepositMod {
                         output.accept(DepositItems.EPIC_EGG.get());
                         output.accept(DepositItems.LEGENDARY_EGG.get());
                         output.accept(DepositItems.MYTHIC_EGG.get());
+                        output.accept(DepositItems.CLASSIFIED_EGG.get());
                         output.accept(DepositItems.LAYING_CHICKEN_SPAWN_EGG.get());
+                        output.accept(DepositItems.RARE_CHICKEN_SPAWN_EGG.get());
+                        output.accept(DepositItems.EPIC_CHICKEN_SPAWN_EGG.get());
+                        output.accept(DepositItems.LEGENDARY_CHICKEN_SPAWN_EGG.get());
                         output.accept(DepositItems.MYTHIC_CHICKEN_SPAWN_EGG.get());
+                        output.accept(DepositItems.CLASSIFIED_CHICKEN_SPAWN_EGG.get());
                     })
                     .build());
 
@@ -86,6 +91,7 @@ public final class DepositMod {
             event.accept(DepositItems.EPIC_EGG);
             event.accept(DepositItems.LEGENDARY_EGG);
             event.accept(DepositItems.MYTHIC_EGG);
+            event.accept(DepositItems.CLASSIFIED_EGG);
         } else if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(DepositItems.SLOT_MACHINE);
         } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
@@ -94,9 +100,14 @@ public final class DepositMod {
             event.accept(DepositItems.EPIC_EGG);
             event.accept(DepositItems.LEGENDARY_EGG);
             event.accept(DepositItems.MYTHIC_EGG);
+            event.accept(DepositItems.CLASSIFIED_EGG);
         } else if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
             event.accept(DepositItems.LAYING_CHICKEN_SPAWN_EGG);
+            event.accept(DepositItems.RARE_CHICKEN_SPAWN_EGG);
+            event.accept(DepositItems.EPIC_CHICKEN_SPAWN_EGG);
+            event.accept(DepositItems.LEGENDARY_CHICKEN_SPAWN_EGG);
             event.accept(DepositItems.MYTHIC_CHICKEN_SPAWN_EGG);
+            event.accept(DepositItems.CLASSIFIED_CHICKEN_SPAWN_EGG);
         }
     }
 }

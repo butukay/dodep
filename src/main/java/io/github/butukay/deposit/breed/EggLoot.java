@@ -28,7 +28,12 @@ public final class EggLoot {
 
     public static List<ItemStack> roll(EggRarity rarity, RandomSource random) {
         List<Entry> pool = poolFor(rarity, random);
-        int rolls = rarity == EggRarity.MYTHIC ? 2 : (rarity == EggRarity.LEGENDARY && random.nextInt(3) == 0 ? 2 : 1);
+        int rolls = switch (rarity) {
+            case CLASSIFIED -> 3;
+            case MYTHIC -> 2;
+            case LEGENDARY -> random.nextInt(3) == 0 ? 2 : 1;
+            default -> 1;
+        };
         List<ItemStack> rewards = new ArrayList<>(rolls);
         int totalWeight = 0;
         for (Entry e : pool) totalWeight += e.weight();
@@ -81,6 +86,12 @@ public final class EggLoot {
             case MYTHIC -> {
                 level.playSound(null, x, y, z, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.75f, 1.15f);
                 level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, x, y, z, 36, 0.5, 0.5, 0.5, 0.18);
+            }
+            case CLASSIFIED -> {
+                level.playSound(null, x, y, z, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.9f, 0.9f);
+                level.playSound(null, x, y, z, SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.55f, 1.2f);
+                level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, x, y, z, 48, 0.6, 0.6, 0.6, 0.22);
+                level.sendParticles(ParticleTypes.DRAGON_BREATH, x, y, z, 28, 0.5, 0.5, 0.5, 0.12);
             }
         }
         player.displayClientMessage(
@@ -162,6 +173,22 @@ public final class EggLoot {
                     bookEntry(7, Enchantments.SILK_TOUCH, 1),
                     bookEntry(7, Enchantments.INFINITY_ARROWS, 1)
             );
+            case CLASSIFIED -> List.of(
+                    entry(16, Items.NETHERITE_BLOCK, 1, 2, r),
+                    entry(16, Items.NETHERITE_INGOT, 4, 8, r),
+                    entry(14, Items.DIAMOND_BLOCK, 8, 16, r),
+                    entry(12, Items.NETHER_STAR, 2, 4, r),
+                    entry(10, Items.BEACON, 1, 2, r),
+                    entry(10, Items.ENCHANTED_GOLDEN_APPLE, 4, 8, r),
+                    entry(10, Items.SHULKER_BOX, 2, 4, r),
+                    entry(8, Items.TOTEM_OF_UNDYING, 1, 1, r),
+                    entry(8, DepositItems.GOLDEN_SEEDS.get(), 8, 16, r),
+                    enchantedGear(9, Items.ELYTRA, Enchantments.MENDING, 1, Enchantments.UNBREAKING, 3),
+                    enchantedGear(8, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 5, Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1, Enchantments.MOB_LOOTING, 3),
+                    enchantedGear(8, Items.NETHERITE_PICKAXE, Enchantments.BLOCK_EFFICIENCY, 5, Enchantments.BLOCK_FORTUNE, 3, Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1),
+                    enchantedGear(8, Items.NETHERITE_CHESTPLATE, Enchantments.ALL_DAMAGE_PROTECTION, 4, Enchantments.UNBREAKING, 3, Enchantments.MENDING, 1),
+                    entry(4, Items.DRAGON_EGG, 1, 1, r)
+            );
         };
     }
 
@@ -171,5 +198,15 @@ public final class EggLoot {
 
     private static Entry bookEntry(int weight, Enchantment enchantment, int level) {
         return new Entry(weight, () -> EnchantedBookItem.createForEnchantment(new EnchantmentInstance(enchantment, level)));
+    }
+
+    private static Entry enchantedGear(int weight, Item item, Object... enchPairs) {
+        return new Entry(weight, () -> {
+            ItemStack stack = new ItemStack(item);
+            for (int i = 0; i + 1 < enchPairs.length; i += 2) {
+                stack.enchant((Enchantment) enchPairs[i], (Integer) enchPairs[i + 1]);
+            }
+            return stack;
+        });
     }
 }

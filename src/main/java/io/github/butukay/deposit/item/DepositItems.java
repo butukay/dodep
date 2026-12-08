@@ -50,11 +50,26 @@ public final class DepositItems {
     public static final RegistryObject<Item> MYTHIC_EGG = ITEMS.register("mythic_egg",
             () -> new LootEggItem(EggRarity.MYTHIC, new Item.Properties().stacksTo(16)));
 
+    public static final RegistryObject<Item> CLASSIFIED_EGG = ITEMS.register("classified_egg",
+            () -> new LootEggItem(EggRarity.CLASSIFIED, new Item.Properties().stacksTo(16)));
+
     public static final RegistryObject<Item> LAYING_CHICKEN_SPAWN_EGG = ITEMS.register("laying_chicken_spawn_egg",
-            () -> new ForgeSpawnEggItem(DepositEntities.LAYING_CHICKEN, 0xF5C542, 0xD46A1A, new Item.Properties()));
+            () -> new ForgeSpawnEggItem(DepositEntities.LAYING_CHICKEN, 0xF5D98E, 0xC98A2B, new Item.Properties()));
+
+    public static final RegistryObject<Item> RARE_CHICKEN_SPAWN_EGG = ITEMS.register("rare_chicken_spawn_egg",
+            () -> new ForgeSpawnEggItem(DepositEntities.RARE_CHICKEN, 0x35C9E8, 0x0E6B8A, new Item.Properties()));
+
+    public static final RegistryObject<Item> EPIC_CHICKEN_SPAWN_EGG = ITEMS.register("epic_chicken_spawn_egg",
+            () -> new ForgeSpawnEggItem(DepositEntities.EPIC_CHICKEN, 0x9B4DFF, 0x561D9E, new Item.Properties()));
+
+    public static final RegistryObject<Item> LEGENDARY_CHICKEN_SPAWN_EGG = ITEMS.register("legendary_chicken_spawn_egg",
+            () -> new ForgeSpawnEggItem(DepositEntities.LEGENDARY_CHICKEN, 0xFFD234, 0xC9760A, new Item.Properties()));
 
     public static final RegistryObject<Item> MYTHIC_CHICKEN_SPAWN_EGG = ITEMS.register("mythic_chicken_spawn_egg",
-            () -> new ForgeSpawnEggItem(DepositEntities.MYTHIC_CHICKEN, 0x7A2BE2, 0xFFD93B, new Item.Properties()));
+            () -> new ForgeSpawnEggItem(DepositEntities.MYTHIC_CHICKEN, 0xE62E3D, 0xFFD43B, new Item.Properties()));
+
+    public static final RegistryObject<Item> CLASSIFIED_CHICKEN_SPAWN_EGG = ITEMS.register("classified_chicken_spawn_egg",
+            () -> new ForgeSpawnEggItem(DepositEntities.CLASSIFIED_CHICKEN, 0x1A1320, 0xFF1A4B, new Item.Properties()));
 
     private DepositItems() {}
 

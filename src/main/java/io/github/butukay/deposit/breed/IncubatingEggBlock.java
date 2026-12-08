@@ -97,9 +97,32 @@ public final class IncubatingEggBlock extends Block implements EntityBlock {
         if (!level.isClientSide() && player instanceof ServerPlayer sp
                 && level.getBlockEntity(pos) instanceof IncubatingEggBlockEntity be) {
             EggRarity rarity = state.getValue(RARITY);
-            sp.displayClientMessage(Component.translatable("deposit.breed.incubating_progress",
-                    be.percent(), rarity.hatchPercentText()).withStyle(rarity.color()), true);
+            sp.displayClientMessage(progressLine(rarity, be.percent()), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    public static Component hatchOddsLine(EggRarity rarity, String keyBase) {
+        ChickenTier base = rarity.baseTier();
+        ChickenTier up = rarity.upgradeTier();
+        Component baseName = Component.translatable(base.entityTranslationKey()).withStyle(base.color());
+        if (up == null) {
+            return Component.translatable(keyBase + "_single", baseName).withStyle(rarity.color());
+        }
+        Component upName = Component.translatable(up.entityTranslationKey()).withStyle(up.color());
+        return Component.translatable(keyBase,
+                rarity.baseChancePercent() + "%", baseName,
+                rarity.upgradeChancePercent() + "%", upName).withStyle(rarity.color());
+    }
+
+    public static Component progressLine(EggRarity rarity, int percent) {
+        ChickenTier up = rarity.upgradeTier();
+        if (up == null) {
+            Component baseName = Component.translatable(rarity.baseTier().entityTranslationKey()).withStyle(rarity.baseTier().color());
+            return Component.translatable("deposit.breed.incubating_progress_single", percent, baseName).withStyle(rarity.color());
+        }
+        Component upName = Component.translatable(up.entityTranslationKey()).withStyle(up.color());
+        return Component.translatable("deposit.breed.incubating_progress",
+                percent, rarity.upgradeChancePercent() + "%", upName).withStyle(rarity.color());
     }
 }
