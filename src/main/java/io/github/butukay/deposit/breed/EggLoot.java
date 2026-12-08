@@ -54,10 +54,11 @@ public final class EggLoot {
             if (i > 0) summary.append(Component.literal(", ").withStyle(ChatFormatting.GRAY));
             summary.append(Component.literal(reward.getCount() + "× ").withStyle(ChatFormatting.WHITE))
                     .append(reward.getHoverName().copy().withStyle(rarity.color()));
-            if (!player.getInventory().add(reward)) {
+            if (!player.getInventory().add(reward) && !reward.isEmpty()) {
                 player.drop(reward, false);
             }
         }
+        player.inventoryMenu.broadcastChanges();
 
         double x = player.getX();
         double y = player.getY() + 1.0;

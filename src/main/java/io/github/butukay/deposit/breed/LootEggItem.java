@@ -75,17 +75,17 @@ public final class LootEggItem extends Item {
         }
 
         if (player != null) {
-            return openLootbox(level, player, stack).getResult();
+            return openLootbox(level, player, context.getHand(), stack).getResult();
         }
         return InteractionResult.PASS;
     }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return openLootbox(level, player, player.getItemInHand(hand));
+        return openLootbox(level, player, hand, player.getItemInHand(hand));
     }
 
-    private InteractionResultHolder<ItemStack> openLootbox(Level level, Player player, ItemStack stack) {
+    private InteractionResultHolder<ItemStack> openLootbox(Level level, Player player, InteractionHand hand, ItemStack stack) {
         if (!player.isAlive() || player.isSpectator()) {
             return InteractionResultHolder.pass(stack);
         }
@@ -94,8 +94,11 @@ public final class LootEggItem extends Item {
                 stack.shrink(1);
             }
             EggLoot.open(serverLevel, serverPlayer, rarity);
+            // Return the current stack in hand (not the now-empty egg stack), otherwise
+            // ServerPlayerGameMode.useItem sees isEmpty() and wipes any reward placed into the freed hand slot.
+            return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), false);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        return InteractionResultHolder.sidedSuccess(stack, true);
     }
 
     @Override
