@@ -43,7 +43,7 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
     private static final int STAKE_SLOT_X = 41, STAKE_SLOT_Y = 38;
     private static final int TARGET_SLOT_X = 231, TARGET_SLOT_Y = 38;
     private static final int WHEEL_Y = 68;
-    private static final int AMOUNT_Y = 82, AMOUNT_H = 12, BAR_Y = 98, BAR_H = 5;
+    private static final int AMOUNT_Y = 82, AMOUNT_H = 12, BAR_X = TARGET_CARD + 8, BAR_W = CARD_W - 16, BAR_Y = 98, BAR_H = 5;
     private static final int ROW_Y = 118, ROW_H = 20;
 
     private static final int PICKER_X = 8, PICKER_Y = 18, PICKER_W = 272, PICKER_H = 220;
@@ -71,7 +71,7 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
     private int count = 1, scrollRow, displayedChance = -1, lastRevision = -1;
     private int lastSoundRevision = -1, lastTickBucket = -1;
     private String query = "", chanceText = "0.00%";
-    private boolean picking, scrollingBar, spinning;
+    private boolean picking, scrollingBar, draggingCount, spinning;
     private double angle, spinStart, spinDistance;
     private long spinStartNs, spinDurationNs, resultFlashUntil;
     private int resultFlashState;
@@ -167,6 +167,7 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
         if (open && (!unlocked() || loaded == null)) return;
         picking = open;
         scrollingBar = false;
+        draggingCount = false;
         refresh();
         if (open) {
             setFocused(search);
@@ -442,7 +443,9 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
         }
 
         // 2. Right Card (Target) — clean light-gray recessed card
-        boolean hoverTarget = inTargetCard(mouseX, mouseY) && unlocked() && loaded != null;
+        boolean hoverBar = inCountBar(mouseX, mouseY) && unlocked() && target != null
+                && UpgradeTargets.maxCount(target.stack.getItem()) > 1;
+        boolean hoverTarget = inTargetCard(mouseX, mouseY) && !hoverBar && !draggingCount && unlocked() && loaded != null;
         UiArt.recessedCard(graphics, leftPos + TARGET_CARD, topPos + CARD_TOP, CARD_W, CARD_H,
                 hoverTarget ? 0x60ffffff : 0);
         UiArt.slot(graphics, leftPos + TARGET_SLOT_X - 1, topPos + TARGET_SLOT_Y - 1);
@@ -453,9 +456,18 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
             drawValue(graphics, TARGET_CARD, price(target.cents * count), 70);
             centered(graphics, Component.literal("×" + count), TARGET_CARD + CARD_W / 2, AMOUNT_Y + 2, TEXT);
             int max = UpgradeTargets.maxCount(target.stack.getItem());
-            float countRatio = max <= 1 ? 1f : (float) count / max;
-            UiArt.meterBar(graphics, leftPos + TARGET_CARD + 8, topPos + BAR_Y, CARD_W - 16, BAR_H,
-                    countRatio, 0xff3da65e, 0xff7ae098);
+            float countRatio = max <= 1 ? 1f : (float) (count - 1) / (max - 1);
+            float barFill = max <= 1 ? 1f : (float) count / max;
+            int bx = leftPos + BAR_X, by = topPos + BAR_Y;
+            UiArt.meterBar(graphics, bx, by, BAR_W, BAR_H, barFill,
+                    (hoverBar || draggingCount) ? 0xff46b86a : 0xff3da65e,
+                    (hoverBar || draggingCount) ? 0xff98f2b4 : 0xff7ae098);
+            if (max > 1) {
+                int thumbX = bx + 1 + Math.round(countRatio * (BAR_W - 5));
+                int thumbColor = (hoverBar || draggingCount) ? 0xffffffff : 0xffdcdcdc;
+                graphics.fill(thumbX - 1, by - 2, thumbX + 4, by + BAR_H + 2, 0xff363636);
+                graphics.fill(thumbX, by - 1, thumbX + 3, by + BAR_H + 1, thumbColor);
+            }
         } else {
             int cx = leftPos + TARGET_SLOT_X + 8, cy = topPos + TARGET_SLOT_Y + 8;
             int plusColor = hoverTarget ? 0xffffffff : 0xffb8b8b8;
@@ -585,6 +597,27 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
                 && y >= topPos + CARD_TOP && y < topPos + CARD_BOTTOM;
     }
 
+    private boolean inCountBar(double x, double y) {
+        return !picking && target != null
+                && x >= leftPos + BAR_X - 2 && x <= leftPos + BAR_X + BAR_W + 2
+                && y >= topPos + BAR_Y - 3 && y <= topPos + BAR_Y + BAR_H + 3;
+    }
+
+    private void updateCountFromMouse(double mouseX, boolean playClick) {
+        if (!unlocked() || target == null) return;
+        int max = UpgradeTargets.maxCount(target.stack.getItem());
+        if (max <= 1) return;
+        float ratio = Mth.clamp((float) ((mouseX - (leftPos + BAR_X + 1)) / Math.max(1.0, BAR_W - 2)), 0f, 1f);
+        int next = Mth.clamp(1 + Math.round(ratio * (max - 1)), 1, max);
+        if (next != count) {
+            count = next;
+            targetStack = count == 1 ? target.stack : target.stack.copyWithCount(count);
+            if (playClick) {
+                playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.45f, 1.0f + 0.25f * ratio);
+            }
+        }
+    }
+
     private boolean inScrollbar(double x, double y) {
         return picking && x >= leftPos + SCROLL_X - 1 && x <= leftPos + SCROLL_X + SCROLL_W + 1
                 && y >= topPos + SCROLL_Y && y < topPos + SCROLL_Y + SCROLL_H;
@@ -649,6 +682,11 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
             if (minus.visible && (inButtonBounds(minus, mouseX, mouseY) || inButtonBounds(plus, mouseX, mouseY))) {
                 return super.mouseClicked(mouseX, mouseY, button);
             }
+            if (inCountBar(mouseX, mouseY)) {
+                draggingCount = true;
+                updateCountFromMouse(mouseX, true);
+                return true;
+            }
             playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.45f, 1.0f);
             setPicking(true);
             return true;
@@ -662,12 +700,17 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
             updateScrollFromMouse(mouseY);
             return true;
         }
+        if (!picking && draggingCount) {
+            updateCountFromMouse(mouseX, false);
+            return true;
+        }
         return !picking && super.mouseDragged(mouseX, mouseY, button, dx, dy);
     }
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         scrollingBar = false;
+        draggingCount = false;
         return !picking && super.mouseReleased(mouseX, mouseY, button);
     }
 
@@ -677,6 +720,10 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
             if (unlocked() && dy != 0) {
                 scrollRow = Mth.clamp(scrollRow - (int) Math.copySign(Math.ceil(Math.abs(dy)), dy), 0, maxScrollRow());
             }
+            return true;
+        }
+        if (unlocked() && dy != 0 && inCountBar(x, y)) {
+            adjust(dy > 0 ? 1 : -1);
             return true;
         }
         return super.mouseScrolled(x, y, dy);
