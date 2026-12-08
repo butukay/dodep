@@ -11,6 +11,7 @@ import io.github.butukay.deposit.upgrader.UpgradeTargets;
 import io.github.butukay.deposit.upgrader.UpgraderMenu;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,9 +23,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
@@ -38,11 +47,13 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
     private static final int ROW_Y = 118, ROW_H = 20;
 
     private static final int PICKER_X = 8, PICKER_Y = 18, PICKER_W = 272, PICKER_H = 220;
-    private static final int GRID_X = 14, GRID_Y = 45, GRID_COLS = 14, GRID_ROWS = 9, CELL = 18;
+    private static final int FILTER_Y = 43, FILTER_H = 15, FILTER_W = 50, FILTER_STEP = 52;
+    private static final int GRID_X = 14, GRID_Y = 61, GRID_COLS = 14, GRID_ROWS = 8, CELL = 18;
     private static final int SCROLL_X = 269, SCROLL_Y = GRID_Y, SCROLL_W = 6, SCROLL_H = GRID_ROWS * CELL;
 
     private static final int TURN = UpgradeRules.FULL_TURN;
     private static final long FLASH_DURATION_NS = 1_600_000_000L;
+    private static final EnumSet<Category> ENABLED_CATEGORIES = EnumSet.allOf(Category.class);
     private static final Comparator<Choice> BY_KEY = Comparator.comparing(Choice::key)
             .thenComparing(choice -> choice.variant.key(), Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparingInt(choice -> choice.variant.level());
@@ -51,6 +62,7 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
     private final List<Choice> catalog = new ArrayList<>();
     private final List<Choice> visible = new ArrayList<>();
     private final DepositButton[] shortcuts = new DepositButton[6];
+    private final DepositButton[] filterButtons = new DepositButton[Category.values().length];
     private EditBox search;
     private DepositButton closePicker, minus, plus, roll;
     private PriceTable loaded;
@@ -89,6 +101,15 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
                 });
         closePicker.setTooltip(Tooltip.create(tr("upgrader.close_picker")));
 
+        Category[] categories = Category.values();
+        for (int i = 0; i < categories.length; i++) {
+            Category category = categories[i];
+            filterButtons[i] = styledButton(tr("upgrader.filter." + category.key),
+                    PICKER_X + 6 + i * FILTER_STEP, FILTER_Y, FILTER_W, FILTER_H,
+                    DepositButton.Style.PRIMARY_GREEN, clicked -> toggleCategory(category));
+        }
+        syncFilterButtons();
+
         minus = styledButton(Component.literal("−"), TARGET_CARD + 8, AMOUNT_Y, 14, AMOUNT_H,
                 DepositButton.Style.NEUTRAL, clicked -> adjust(-1));
         plus = styledButton(Component.literal("+"), TARGET_CARD + CARD_W - 22, AMOUNT_Y, 14, AMOUNT_H,
@@ -124,15 +145,21 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
         search.active = picking && unlocked;
         closePicker.visible = picking;
         closePicker.active = picking && unlocked;
+        for (DepositButton btn : filterButtons) {
+            if (btn == null) continue;
+            btn.visible = picking;
+            btn.active = picking && unlocked;
+        }
         boolean showCount = !picking && target != null;
         minus.visible = plus.visible = showCount;
         minus.active = showCount && unlocked && count > 1;
         plus.active = showCount && unlocked && count < UpgradeTargets.maxCount(target.stack.getItem());
         roll.visible = !picking;
         roll.active = canRoll();
+        boolean hasTargets = hasAllowedTargets();
         for (DepositButton shortcut : shortcuts) {
             shortcut.visible = !picking;
-            shortcut.active = unlocked && hasStake && !catalog.isEmpty();
+            shortcut.active = unlocked && hasStake && hasTargets;
         }
     }
 
@@ -163,7 +190,7 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
                     if (stack.isEmpty()) return;
                     Component name = targetName(stack, variant);
                     String terms = (name.getString() + " " + key + (variant.key() == null ? "" : " " + variant.key())).toLowerCase(Locale.ROOT);
-                    catalog.add(new Choice(key, variant, stack, name, snapshot.stackCents(stack), terms));
+                    catalog.add(new Choice(key, variant, stack, name, snapshot.stackCents(stack), terms, classify(stack)));
                 });
             }
             catalog.sort(Comparator.comparingLong(Choice::cents).thenComparing(BY_KEY));
@@ -193,9 +220,76 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
         String term = query.strip().toLowerCase(Locale.ROOT);
         visible.clear();
         for (Choice choice : catalog) {
-            if (choice.terms.contains(term)) visible.add(choice);
+            if (ENABLED_CATEGORIES.contains(choice.category) && choice.terms.contains(term)) {
+                visible.add(choice);
+            }
         }
         scrollRow = Math.min(scrollRow, maxScrollRow());
+    }
+
+    private void toggleCategory(Category category) {
+        if (!unlocked()) return;
+        boolean enabled;
+        if (ENABLED_CATEGORIES.contains(category)) {
+            ENABLED_CATEGORIES.remove(category);
+            enabled = false;
+        } else {
+            ENABLED_CATEGORIES.add(category);
+            enabled = true;
+        }
+        syncFilterButtons();
+        scrollRow = 0;
+        filter();
+        refresh();
+        playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.45f, enabled ? 1.15f : 0.85f);
+    }
+
+    private void soloCategory(Category category) {
+        if (!unlocked()) return;
+        if (ENABLED_CATEGORIES.size() == 1 && ENABLED_CATEGORIES.contains(category)) {
+            ENABLED_CATEGORIES.addAll(EnumSet.allOf(Category.class));
+        } else {
+            ENABLED_CATEGORIES.clear();
+            ENABLED_CATEGORIES.add(category);
+        }
+        syncFilterButtons();
+        scrollRow = 0;
+        filter();
+        refresh();
+        playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.45f, 1.25f);
+    }
+
+    private void syncFilterButtons() {
+        Category[] categories = Category.values();
+        for (int i = 0; i < categories.length; i++) {
+            DepositButton btn = filterButtons[i];
+            if (btn == null) continue;
+            Category cat = categories[i];
+            boolean on = ENABLED_CATEGORIES.contains(cat);
+            btn.setStyle(on ? DepositButton.Style.PRIMARY_GREEN : DepositButton.Style.TOGGLE_OFF);
+            Component fullName = tr("upgrader.filter." + cat.key + ".full");
+            btn.setTooltip(Tooltip.create(tr(on ? "upgrader.filter.tooltip_on" : "upgrader.filter.tooltip_off", fullName)));
+        }
+    }
+
+    private boolean hasAllowedTargets() {
+        for (Choice choice : catalog) {
+            if (ENABLED_CATEGORIES.contains(choice.category)) return true;
+        }
+        return false;
+    }
+
+    private static Category classify(ItemStack stack) {
+        Item item = stack.getItem();
+        if (item == Items.ENCHANTED_BOOK) return Category.BOOKS;
+        if (item instanceof PotionItem) return Category.POTIONS;
+        if (item instanceof BlockItem) return Category.BLOCKS;
+        if (stack.isDamageableItem() || item instanceof ArmorItem || item instanceof TieredItem
+                || item instanceof ProjectileWeaponItem || item instanceof TridentItem
+                || item instanceof ShieldItem || item instanceof ElytraItem) {
+            return Category.GEAR;
+        }
+        return Category.RESOURCES;
     }
 
     private void select(Choice choice) {
@@ -219,6 +313,7 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
         Choice best = null;
         long distance = Long.MAX_VALUE;
         for (Choice choice : catalog) {
+            if (!ENABLED_CATEGORIES.contains(choice.category)) continue;
             long candidate = Math.abs(choice.cents * denominator - numerator);
             if (candidate < distance || candidate == distance && BY_KEY.compare(choice, best) < 0) {
                 best = choice;
@@ -228,7 +323,8 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
         if (best == null) return;
         select(best);
         search.setValue("");
-        scrollRow = Math.min(catalog.indexOf(best) / GRID_COLS, maxScrollRow());
+        int idx = visible.indexOf(best);
+        scrollRow = idx < 0 ? 0 : Math.min(idx / GRID_COLS, maxScrollRow());
         setPicking(false);
         playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.45f, 1.15f);
     }
@@ -518,6 +614,9 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
         if (picking) {
             if (button == InputConstants.MOUSE_BUTTON_LEFT) {
                 if (closePicker.mouseClicked(mouseX, mouseY, button)) return true;
+                for (DepositButton btn : filterButtons) {
+                    if (btn != null && btn.mouseClicked(mouseX, mouseY, button)) return true;
+                }
                 if (search.mouseClicked(mouseX, mouseY, button)) {
                     setFocused(search);
                     return true;
@@ -533,6 +632,15 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
                     playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.45f, 1.1f);
                     setPicking(false);
                     return true;
+                }
+            } else if (button == InputConstants.MOUSE_BUTTON_RIGHT) {
+                Category[] categories = Category.values();
+                for (int i = 0; i < filterButtons.length; i++) {
+                    DepositButton btn = filterButtons[i];
+                    if (btn != null && btn.visible && btn.active && inButtonBounds(btn, mouseX, mouseY)) {
+                        soloCategory(categories[i]);
+                        return true;
+                    }
                 }
             }
             return true;
@@ -590,5 +698,20 @@ public final class UpgraderScreen extends CasinoScreen<UpgraderMenu> {
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    private record Choice(ResourceLocation key, UpgradeTargets.Variant variant, ItemStack stack, Component name, long cents, String terms) {}
+    private enum Category {
+        RESOURCES("resources"),
+        GEAR("gear"),
+        BLOCKS("blocks"),
+        BOOKS("books"),
+        POTIONS("potions");
+
+        final String key;
+
+        Category(String key) {
+            this.key = key;
+        }
+    }
+
+    private record Choice(ResourceLocation key, UpgradeTargets.Variant variant, ItemStack stack, Component name,
+                          long cents, String terms, Category category) {}
 }

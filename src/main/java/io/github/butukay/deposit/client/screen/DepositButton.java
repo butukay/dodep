@@ -27,6 +27,11 @@ final class DepositButton extends Button {
                 0xffcbcbcb, 0xffb6b6b6, 0xfff5f5f5, 0xff6b6b6b, 0xff363636,
                 0xffdadada, 0xffc6c6c6, 0xffffffff, 0xff5a5a5a,
                 0xff2e2e2e, false
+        ),
+        TOGGLE_OFF(
+                0xff9c9c9c, 0xff8d8d8d, 0xff707070, 0xffb8b8b8, 0xff454545,
+                0xffa9a9a9, 0xff9a9a9a, 0xff7c7c7c, 0xffc4c4c4,
+                0xff4a4a4a, false
         );
 
         final int top, bottom, hi, lo, outline;
@@ -51,10 +56,14 @@ final class DepositButton extends Button {
         }
     }
 
-    private final Style style;
+    private Style style;
 
     DepositButton(int x, int y, int width, int height, Component message, Style style, OnPress onPress) {
         super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
+        this.style = style;
+    }
+
+    void setStyle(Style style) {
         this.style = style;
     }
 
